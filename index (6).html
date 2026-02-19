@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CJS Global — Nightly Field Report</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+:root {
+  --bg:#0c0e13; --surface:#13161e; --surface2:#1a1e2a;
+  --border:rgba(255,255,255,0.07); --gold:#c9a84c; --gold2:#e8c97a;
+  --red:#d94f4f; --green:#3db87a; --blue:#4a90d9;
+  --purple:#9b72cf; --orange:#e07b3a; --white:#f0f2f5; --muted:#6b7280;
+  --display:'Syne',sans-serif; --body:'Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{font-family:var(--body);background:var(--bg);color:var(--white);min-height:100vh;overflow-x:hidden}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+
+/* LOGIN */
+#loginScreen{align-items:center;justify-content:center;padding:2rem 1.5rem;background:var(--bg);position:relative;overflow:hidden}
+#loginScreen::before{content:'';position:absolute;top:-30%;left:-20%;width:140%;height:70%;background:radial-gradient(ellipse,rgba(201,168,76,0.07) 0%,transparent 70%);pointer-events:none}
+.login-card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:2.5rem 2rem;position:relative;z-index:1}
+.login-logo{text-align:center;margin-bottom:2rem}
+.login-logo-img{width:150px;height:150px;object-fit:contain;display:block;margin:0 auto 0.5rem;mix-blend-mode:lighten;filter:drop-shadow(0 0 20px rgba(201,168,76,0.4))}
+.wordmark{font-family:var(--display);font-size:2rem;font-weight:800;letter-spacing:0.06em}
+.wordmark span{color:var(--gold)}
+.login-logo .sub{font-size:0.72rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-top:0.25rem}
+.login-label{font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem;display:block}
+.login-select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--white);font-family:var(--body);font-size:1rem;padding:0.85rem 1rem;margin-bottom:1.25rem;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center}
+.login-select:focus{outline:none;border-color:var(--gold)}
+.login-select option{background:#1a1e2a}
+.login-btn{width:100%;background:var(--gold);color:#0c0e13;border:none;border-radius:8px;font-family:var(--display);font-size:1rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:0.9rem;cursor:pointer;transition:background 0.15s,transform 0.1s}
+.login-btn:active{transform:scale(0.98);background:var(--gold2)}
+.login-divider{display:flex;align-items:center;gap:0.75rem;margin:1.25rem 0}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.login-divider span{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em}
+.ops-btn{width:100%;background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:var(--body);font-size:0.9rem;padding:0.75rem;cursor:pointer;transition:all 0.15s}
+.ops-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1rem;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;flex-shrink:0}
+.topbar-left{display:flex;align-items:center;gap:0.75rem}
+.topbar-logo{font-family:var(--display);font-size:1.1rem;font-weight:800;letter-spacing:0.05em}
+.topbar-logo span{color:var(--gold)}
+.topbar-pill{font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;background:rgba(201,168,76,0.12);color:var(--gold);border:1px solid rgba(201,168,76,0.25);border-radius:20px;padding:0.2rem 0.6rem;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar-right{display:flex;align-items:center;gap:0.5rem}
+.icon-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all 0.15s}
+.icon-btn:active{background:var(--surface2)}
+.cutoff-chip{font-size:0.68rem;font-family:'Courier New',monospace;letter-spacing:0.05em;color:var(--green);background:rgba(61,184,122,0.1);border:1px solid rgba(61,184,122,0.2);border-radius:20px;padding:0.2rem 0.65rem}
+.cutoff-chip.warning{color:var(--orange);background:rgba(224,123,58,0.1);border-color:rgba(224,123,58,0.2)}
+.cutoff-chip.closed{color:var(--red);background:rgba(217,79,79,0.1);border-color:rgba(217,79,79,0.2)}
+
+/* WORKSHEET */
+#worksheetScreen{background:var(--bg)}
+.ws-header{padding:1rem 1rem 0}
+.ws-date{font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:0.4rem}
+.ws-greeting{font-family:var(--display);font-size:1.4rem;font-weight:700;margin-bottom:0.25rem}
+.ws-greeting span{color:var(--gold)}
+.progress-bar-wrap{background:var(--surface2);border-radius:20px;height:6px;margin:0.75rem 0 0.3rem;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:20px;transition:width 0.4s ease}
+.progress-label{font-size:0.68rem;color:var(--muted);margin-bottom:0.75rem}
+
+/* search + filter */
+.search-add-row{display:flex;gap:0.5rem;padding:0.75rem 1rem 0.5rem}
+.search-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--white);font-family:var(--body);font-size:0.88rem;padding:0.65rem 0.9rem}
+.search-input::placeholder{color:var(--muted)}
+.search-input:focus{outline:none;border-color:var(--gold)}
+.add-acct-btn{background:var(--gold);border:none;border-radius:8px;color:#0c0e13;font-size:1.2rem;width:42px;cursor:pointer;flex-shrink:0;font-weight:700;display:flex;align-items:center;justify-content:center}
+.filter-pills{display:flex;gap:0.4rem;padding:0 1rem 0.75rem;overflow-x:auto;scrollbar-width:none}
+.filter-pills::-webkit-scrollbar{display:none}
+.fpill{flex-shrink:0;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.3rem 0.8rem;border-radius:20px;border:1px solid var(--border);color:var(--muted);background:none;cursor:pointer;transition:all 0.15s;font-family:var(--body)}
+.fpill.active{background:var(--gold);color:#0c0e13;border-color:var(--gold);font-weight:600}
+
+/* account cards */
+.acct-list{flex:1;overflow-y:auto;padding:0 1rem 6rem}
+.group-label{font-size:0.62rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);padding:0.75rem 0 0.3rem;margin-top:0.25rem;border-top:1px solid var(--border)}
+.group-label:first-child{border-top:none;padding-top:0.2rem}
+.acct-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:0.5rem;overflow:hidden;transition:border-color 0.15s}
+.acct-card.logged{border-color:rgba(61,184,122,0.3)}
+.acct-card.concern-card{border-left:3px solid var(--orange)}
+.acct-card.urgent-card{border-left:3px solid var(--red)}
+.acct-card.critical-card{border-left:4px solid var(--red);background:rgba(217,79,79,0.06)}
+.status-dot.concern{background:var(--orange);border-color:var(--orange)}
+.status-dot.urgent{background:var(--red);border-color:var(--red)}
+.status-dot.critical{background:var(--red);border-color:var(--red);box-shadow:0 0 0 3px rgba(217,79,79,0.25)}
+.mini-badge.concern{background:rgba(224,123,58,0.2);color:var(--orange)}
+.mini-badge.urgent{background:rgba(217,79,79,0.15);color:var(--red)}
+.mini-badge.critical{background:var(--red);color:#fff;font-weight:800;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.7}}
+.ops-entry.ops-concern{border-left:3px solid var(--orange)}
+.ops-entry.ops-urgent{border-left:3px solid var(--red)}
+.ops-entry.ops-critical{border-left:4px solid var(--red);background:rgba(217,79,79,0.06)}
+.acct-card.submitted{border-color:rgba(61,184,122,0.5);opacity:0.8}
+.acct-header{display:flex;align-items:center;padding:0.85rem 1rem;gap:0.75rem;cursor:pointer;-webkit-user-select:none;user-select:none}
+.status-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;background:var(--border);border:1.5px solid var(--muted);transition:all 0.2s}
+.status-dot.done{background:var(--green);border-color:var(--green)}
+.acct-info{flex:1;min-width:0}
+.acct-name{font-family:var(--display);font-size:0.95rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-city{font-size:0.68rem;color:var(--muted);margin-top:0.1rem}
+.acct-badges{display:flex;align-items:center;gap:0.35rem;flex-shrink:0}
+.mini-badge{font-size:0.58rem;letter-spacing:0.08em;text-transform:uppercase;padding:0.15rem 0.45rem;border-radius:4px;font-weight:600}
+.mini-badge.v{background:rgba(61,184,122,0.15);color:var(--green)}
+.mini-badge.r{background:rgba(74,144,217,0.15);color:var(--blue)}
+.mini-badge.note{background:rgba(201,168,76,0.15);color:var(--gold)}
+.mini-badge.issue{background:rgba(217,79,79,0.15);color:var(--red)}
+.mini-badge.reminder{background:rgba(155,114,207,0.15);color:var(--purple)}
+.acct-chevron{color:var(--muted);font-size:0.7rem;transition:transform 0.2s;flex-shrink:0}
+.acct-chevron.open{transform:rotate(180deg)}
+
+/* expanded form */
+.acct-form{display:none;padding:0 1rem 1rem;border-top:1px solid var(--border)}
+.acct-form.open{display:block}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:0.6rem}
+.form-row.single{grid-template-columns:1fr}
+.fg{display:flex;flex-direction:column;gap:0.35rem}
+.fg label{font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)}
+.fg input,.fg select,.fg textarea{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--white);font-family:var(--body);font-size:0.88rem;padding:0.6rem 0.75rem;width:100%;transition:border-color 0.15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--gold)}
+.fg select{appearance:none;-webkit-appearance:none}
+.fg textarea{resize:none;min-height:60px}
+.fg input[type="time"]{color-scheme:dark}
+
+/* visit type */
+.vtype-row{display:flex;gap:0.5rem;margin-bottom:0.6rem}
+.vtype-btn{flex:1;padding:0.6rem;border-radius:6px;border:1px solid var(--border);background:none;color:var(--muted);font-family:var(--display);font-size:0.8rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:all 0.15s}
+.vtype-btn.sel-V{border-color:var(--green);color:var(--green);background:rgba(61,184,122,0.08)}
+.vtype-btn.sel-R{border-color:var(--blue);color:var(--blue);background:rgba(74,144,217,0.08)}
+
+/* notes */
+.section-label{font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin:0.75rem 0 0.4rem}
+.note-item{display:flex;gap:0.4rem;margin-bottom:0.4rem;align-items:flex-start}
+.note-type-sel{width:108px;flex-shrink:0;font-size:0.72rem;padding:0.55rem 0.5rem;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--white);font-family:var(--body);appearance:none}
+.note-type-sel:focus{outline:none;border-color:var(--gold)}
+.note-inp{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--white);font-family:var(--body);font-size:0.85rem;padding:0.55rem 0.65rem}
+.note-inp:focus{outline:none;border-color:var(--gold)}
+.note-del{width:32px;height:32px;border-radius:6px;border:1px solid rgba(217,79,79,0.25);background:none;color:var(--red);cursor:pointer;font-size:0.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.add-note-btn{display:flex;align-items:center;gap:0.4rem;background:none;border:1px dashed rgba(255,255,255,0.12);border-radius:6px;color:var(--muted);font-size:0.8rem;padding:0.5rem 0.75rem;cursor:pointer;width:100%;font-family:var(--body);transition:all 0.15s;margin-bottom:0.75rem}
+.add-note-btn:active{border-color:var(--gold);color:var(--gold)}
+
+/* no-issues checkbox */
+.no-issues-row{display:flex;align-items:center;gap:0.6rem;padding:0.6rem 0;margin-bottom:0.5rem;cursor:pointer}
+.no-issues-row input[type="checkbox"]{width:18px;height:18px;accent-color:var(--green);cursor:pointer;flex-shrink:0}
+.no-issues-row span{font-size:0.85rem;color:var(--muted)}
+
+
+/* save btn */
+.save-btn{width:100%;background:var(--gold);border:none;border-radius:8px;color:#0c0e13;font-family:var(--display);font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:0.75rem;cursor:pointer;transition:all 0.15s;margin-top:0.5rem}
+.save-btn:active{transform:scale(0.98)}
+.save-btn.saved{background:var(--green)}
+.save-meta{font-size:0.68rem;color:var(--muted);margin-top:0.4rem;text-align:center}
+
+/* float submit */
+.float-btn{position:fixed;bottom:1.25rem;left:1rem;right:1rem;border:none;border-radius:12px;font-family:var(--display);font-size:1rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:1rem;cursor:pointer;z-index:40;display:flex;align-items:center;justify-content:center;gap:0.5rem;transition:all 0.15s}
+.float-btn:active{transform:scale(0.98)}
+.float-submit{background:var(--gold);color:#0c0e13;box-shadow:0 8px 32px rgba(201,168,76,0.3)}
+.float-submit.all-done{background:var(--green);box-shadow:0 8px 32px rgba(61,184,122,0.3)}
+
+/* OPS */
+#opsScreen{background:var(--bg)}
+.ops-tabs{display:flex;padding:0.75rem 1rem 0;gap:0.35rem;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);background:var(--surface)}
+.ops-tabs::-webkit-scrollbar{display:none}
+.ops-tab{flex-shrink:0;font-family:var(--display);font-size:0.78rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:0.5rem 1rem;border:none;background:none;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-1px;transition:all 0.15s;white-space:nowrap}
+.ops-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.ops-content{flex:1;overflow-y:auto;padding:1rem 1rem 5rem}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-bottom:1rem}
+.stat-cell{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.75rem;text-align:center}
+.stat-cell .n{font-family:var(--display);font-size:1.8rem;font-weight:800;color:var(--gold);line-height:1}
+.stat-cell .n.red{color:var(--red)}
+.stat-cell .n.green{color:var(--green)}
+.stat-cell .l{font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-top:0.2rem}
+.ops-entry{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:0.6rem;overflow:hidden}
+.ops-entry.flagged{border-left:3px solid var(--red)}
+.ops-entry-hdr{display:flex;align-items:center;gap:0.6rem;padding:0.85rem 1rem;cursor:pointer}
+.ops-entry-name{font-family:var(--display);font-size:0.95rem;font-weight:700;flex:1}
+.ops-entry-city{font-size:0.68rem;color:var(--muted)}
+.ops-entry-body{display:none;padding:0 1rem 1rem;border-top:1px solid var(--border)}
+.ops-entry-body.open{display:block}
+.ops-meta{font-size:0.75rem;color:var(--muted);margin:0.6rem 0 0.5rem}
+.ops-note{display:flex;gap:0.5rem;align-items:flex-start;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.84rem;line-height:1.45}
+.ops-note:last-child{border-bottom:none}
+.note-tag{font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:0.15rem 0.4rem;border-radius:3px;flex-shrink:0;margin-top:2px}
+.note-tag.NOTE{background:rgba(201,168,76,0.15);color:var(--gold)}
+.note-tag.REMINDER{background:rgba(155,114,207,0.15);color:var(--purple)}
+.note-tag.CONCERN{background:rgba(224,123,58,0.15);color:var(--orange)}
+.note-tag.URGENT{background:rgba(217,79,79,0.15);color:var(--red)}
+.note-tag.CRITICAL{background:var(--red);color:#fff;font-weight:800}
+.note-tag.ACTION{background:rgba(74,144,217,0.15);color:var(--blue)}
+.no-issues-tag{font-size:0.82rem;color:var(--muted);font-style:italic;padding:0.4rem 0}
+.ops-by{font-size:0.68rem;color:var(--muted);margin-top:0.5rem}
+.ops-region-hdr{font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);padding:0.5rem 0 0.4rem;margin-top:0.5rem;border-top:1px solid var(--border)}
+.ops-region-hdr:first-child{border-top:none;margin-top:0}
+
+/* email preview btn */
+.email-btn{position:fixed;bottom:1.25rem;left:1rem;right:1rem;background:var(--surface);border:1px solid var(--gold);border-radius:12px;color:var(--gold);font-family:var(--display);font-size:1rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:1rem;cursor:pointer;z-index:40;display:flex;align-items:center;justify-content:center;gap:0.5rem}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:1rem}
+.modal-bg.open{display:flex}
+.modal-sheet{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:540px;max-height:88vh;overflow-y:auto;animation:slideUp 0.25s ease}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.25rem 1rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);border-radius:16px 16px 0 0}
+.modal-hdr h3{font-family:var(--display);font-size:1.1rem;font-weight:700}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1}
+.modal-body{padding:1.25rem}
+.email-meta{margin-bottom:0.75rem}
+.email-meta-row{margin-bottom:0.5rem}
+.email-meta-label{font-size:0.68rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.15rem}
+.email-meta-val{font-size:0.85rem}
+.email-meta-val.gold{color:var(--gold)}
+.email-text{background:white;color:#1a1a1a;border-radius:8px;padding:1.25rem;font-family:'Courier New',monospace;font-size:0.78rem;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.modal-actions{display:flex;gap:0.6rem;padding:1rem 1.25rem 1.25rem;flex-wrap:wrap}
+.modal-actions button{flex:1;min-width:80px;padding:0.75rem;border-radius:8px;font-family:var(--display);font-size:0.85rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:all 0.15s}
+.btn-sec{background:none;color:var(--muted);border:1px solid var(--border)}
+.btn-pri{background:var(--gold);color:#0c0e13;border:none}
+.btn-grn{background:var(--green);color:#0c0e13;border:none}
+
+/* confirm */
+.confirm-modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:150;display:none;align-items:center;justify-content:center;padding:2rem}
+.confirm-modal.open{display:flex}
+.confirm-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:2rem;max-width:340px;width:100%;text-align:center}
+.confirm-card h3{font-family:var(--display);font-size:1.3rem;margin-bottom:0.5rem}
+.confirm-card p{font-size:0.85rem;color:var(--muted);margin-bottom:1.5rem}
+.btn-row{display:flex;gap:0.75rem}
+.btn-row button{flex:1;padding:0.75rem;border-radius:8px;font-family:var(--display);font-weight:700;font-size:0.9rem;cursor:pointer}
+.btn-confirm{background:var(--gold);color:#0c0e13;border:none}
+.btn-cancel{background:none;color:var(--muted);border:1px solid var(--border)}
+
+
+/* toast */
+.toast{position:fixed;bottom:5.5rem;left:50%;transform:translateX(-50%);background:var(--green);color:#0c0e13;border-radius:20px;padding:0.5rem 1.25rem;font-size:0.82rem;font-weight:600;z-index:300;opacity:0;transition:opacity 0.25s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1}
+
+/* empty */
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.empty-state .icon{font-size:2.5rem;margin-bottom:0.75rem}
+.empty-state h3{font-family:var(--display);font-size:1.2rem;color:var(--white);margin-bottom:0.4rem}
+/* ── CRITICAL FOLLOW-UP ── */
+.ops-nav-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.ops-nav-tab{flex:1;font-family:var(--display);font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:0.75rem 0.5rem;border:none;background:none;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:0.4rem}
+.ops-nav-tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.ops-nav-tab .badge{background:var(--red);color:#fff;border-radius:10px;font-size:0.6rem;padding:0.1rem 0.4rem;font-weight:800;min-width:18px;text-align:center}
+
+.critical-list{flex:1;overflow-y:auto;padding:1rem 1rem 5rem}
+.critical-item{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--red);border-radius:10px;margin-bottom:0.75rem;padding:1rem;position:relative;background:rgba(217,79,79,0.04)}
+.critical-item.resolved{border-left-color:var(--green);background:rgba(61,184,122,0.03);opacity:0.65}
+.critical-item-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem;margin-bottom:0.5rem}
+.critical-item-name{font-family:var(--display);font-size:1rem;font-weight:700}
+.critical-item-region{font-size:0.68rem;color:var(--muted);margin-top:0.1rem}
+.critical-item-date{font-size:0.68rem;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.critical-note-text{font-size:0.88rem;line-height:1.5;color:var(--white);margin-bottom:0.75rem;padding:0.5rem 0.75rem;background:rgba(217,79,79,0.08);border-radius:6px;border-left:2px solid var(--red)}
+.critical-resolve-btn{width:100%;padding:0.6rem;border-radius:8px;border:1px solid var(--green);background:none;color:var(--green);font-family:var(--display);font-size:0.8rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:all 0.15s}
+.critical-resolve-btn:active{background:var(--green);color:#0c0e13}
+.critical-resolved-tag{font-size:0.75rem;color:var(--green);font-weight:600;display:flex;align-items:center;gap:0.3rem}
+.critical-resolved-by{font-size:0.65rem;color:var(--muted);margin-top:0.2rem}
+.no-criticals{text-align:center;padding:4rem 1rem;color:var(--muted)}
+.no-criticals .icon{font-size:3rem;margin-bottom:1rem}
+.no-criticals h3{font-family:var(--display);font-size:1.3rem;color:var(--green);margin-bottom:0.4rem}
+
+/* ── HISTORY MODAL ── */
+.history-search{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--white);font-family:var(--body);font-size:0.88rem;padding:0.65rem 0.9rem;margin-bottom:0.75rem}
+.history-search:focus{outline:none;border-color:var(--gold)}
+.history-acct-list{max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;background:var(--surface2)}
+.history-acct-item{padding:0.65rem 0.9rem;cursor:pointer;font-size:0.9rem;border-bottom:1px solid var(--border);transition:background 0.1s}
+.history-acct-item:last-child{border-bottom:none}
+.history-acct-item:hover,.history-acct-item.selected{background:rgba(201,168,76,0.1);color:var(--gold)}
+.history-acct-city{font-size:0.68rem;color:var(--muted)}
+.history-timeline{margin-top:1rem}
+.history-entry{background:var(--surface2);border:1px solid var(--border);border-radius:10px;margin-bottom:0.75rem;overflow:hidden}
+.history-entry-hdr{padding:0.75rem 1rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-bottom:1px solid var(--border)}
+.history-entry-date{font-family:var(--display);font-size:0.9rem;font-weight:700}
+.history-entry-by{font-size:0.72rem;color:var(--muted)}
+.history-entry-body{padding:0.75rem 1rem;display:none}
+.history-entry-body.open{display:block}
+.history-meta{font-size:0.75rem;color:var(--muted);margin-bottom:0.5rem}
+.history-note{display:flex;gap:0.5rem;align-items:flex-start;padding:0.35rem 0;border-bottom:1px solid var(--border);font-size:0.84rem}
+.history-note:last-child{border-bottom:none}
+.history-empty{text-align:center;padding:2rem;color:var(--muted);font-size:0.85rem}
+.history-no-entries{font-size:0.82rem;color:var(--muted);font-style:italic;padding:0.4rem 0}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="screen active" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="data:image/jpeg;base64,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" alt="CJS Global" class="login-logo-img" />
+      <div class="sub">Nightly Field Report</div>
+    </div>
+    <label class="login-label" for="mmSelect">Select Your Name</label>
+    <select class="login-select" id="mmSelect">
+      <option value="">— Choose Market Manager —</option>
+      <option value="Owen Cutting|New York Metro">Owen Cutting — New York Metro</option>
+      <option value="Ramon Sanchez|New York Metro">Ramon Sanchez — New York Metro</option>
+      <option value="Rosa Cerero|New York Metro">Rosa Cerero — New York Metro</option>
+      <option value="Emma Washington|Washington DC">Emma Washington — Washington DC</option>
+      <option value="Mike Butler|South Florida">Mike Butler — South Florida</option>
+      <option value="Joe Callahan|South Florida">Joe Callahan — South Florida</option>
+      <option value="Ben Goldstein|Tennessee">Ben Goldstein — Tennessee</option>
+      <option value="Melody Han|Las Vegas">Melody Han — Las Vegas</option>
+      <option value="Heather Ziya|Arizona">Heather Ziya — Arizona</option>
+      <option value="Seth Hinde|Texas">Seth Hinde — Texas</option>
+    </select>
+    <button class="login-btn" id="startBtn" onclick="loginMM()">Start My Report →</button>
+    <div class="login-divider"><span>or</span></div>
+    <button class="ops-btn" id="enterOpsBtn">Operations Dashboard</button>
+  </div>
+</div>
+
+<!-- WORKSHEET -->
+<div class="screen" id="worksheetScreen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">CJS <span>Global</span></div>
+      <div class="topbar-pill" id="regionPill">—</div>
+    </div>
+    <div class="topbar-right">
+      <div class="cutoff-chip" id="cutoffChip">—</div>
+      <button class="icon-btn" onclick="goToLogin()" title="Switch user">⇄</button>
+    </div>
+  </div>
+  <div class="ws-header">
+    <div class="ws-date" id="wsDate"></div>
+    <div class="ws-greeting">Good evening, <span id="mmFirstName">—</span></div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+    <div class="progress-label" id="progressLabel"></div>
+  </div>
+  <div class="search-add-row">
+    <input class="search-input" id="searchInput" placeholder="Search accounts…" oninput="renderAccountList()" />
+    <button class="add-acct-btn" onclick="addCustomAccount()" title="Add account">＋</button>
+  </div>
+  <div class="filter-pills">
+    <button class="fpill active" onclick="setFilter('all',this)">All</button>
+    <button class="fpill" onclick="setFilter('pending',this)">Pending</button>
+    <button class="fpill" onclick="setFilter('done',this)">Logged</button>
+    <button class="fpill" onclick="setFilter('issue',this)">Issues</button>
+    <button class="fpill" onclick="setFilter('reminder',this)">Reminders</button>
+  </div>
+  <div class="acct-list" id="acctList"></div>
+  <button class="float-btn float-submit" id="submitBtn" onclick="showSubmitConfirm()">
+    📤 Submit Tonight's Report
+  </button>
+</div>
+
+<!-- OPS -->
+<div class="screen" id="opsScreen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">CJS <span>Global</span></div>
+      <div class="topbar-pill">Operations</div>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" onclick="goToLogin()">⇄</button>
+    </div>
+  </div>
+
+  <!-- Top-level ops tabs: Today / Criticals / History -->
+  <div class="ops-nav-tabs">
+    <button class="ops-nav-tab active" id="navToday" onclick="setOpsNav('today')">📋 Tonight</button>
+    <button class="ops-nav-tab" id="navCriticals" onclick="setOpsNav('criticals')">🔴 Critical <span class="badge" id="criticalBadge" style="display:none">0</span></button>
+    <button class="ops-nav-tab" id="navHistory" onclick="setOpsNav('history')">📂 History</button>
+  </div>
+
+  <!-- TONIGHT panel -->
+  <div id="panelToday" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+    <div class="ops-tabs" id="opsTabs"></div>
+    <div class="ops-content" id="opsContent"></div>
+    <button class="email-btn" onclick="openEmailPreview()">📧 Preview Nightly Email</button>
+  </div>
+
+  <!-- CRITICALS panel -->
+  <div id="panelCriticals" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+    <div class="critical-list" id="criticalList"></div>
+  </div>
+
+  <!-- HISTORY panel -->
+  <div id="panelHistory" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+    <div style="padding:1rem 1rem 0">
+      <input class="history-search" id="historySearch" placeholder="Search account name or city…" oninput="renderHistoryAccountList()" />
+      <div class="history-acct-list" id="historyAcctList"></div>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:0.75rem 1rem 5rem" id="historyTimeline">
+      <div class="history-empty">Select an account above to view its full history</div>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL MODAL -->
+<div class="modal-bg" id="emailModal">
+  <div class="modal-sheet">
+    <div class="modal-hdr">
+      <h3>📧 Nightly Report Email</h3>
+      <button class="modal-close" onclick="closeModal('emailModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="email-meta">
+        <div class="email-meta-row">
+          <div class="email-meta-label">To</div>
+          <div class="email-meta-val gold">Rob@cjsglobal.com, gabriella@cjsglobal.com</div>
+        </div>
+        <div class="email-meta-row">
+          <div class="email-meta-label">Subject</div>
+          <div class="email-meta-val" id="emailSubject" style="font-weight:600"></div>
+        </div>
+      </div>
+      <div class="email-text" id="emailBody"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="closeModal('emailModal')">Close</button>
+      <button class="btn-pri" onclick="copyEmail()">Copy Text</button>
+      <button class="btn-grn" onclick="sendViaMailto()">✉️ Open in Mail</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUBMIT CONFIRM -->
+<div class="confirm-modal" id="confirmModal">
+  <div class="confirm-card">
+    <h3>Submit Report?</h3>
+    <p id="confirmText">This will mark your nightly report as submitted. You can still make edits until cutoff.</p>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn-confirm" onclick="submitReport()">Submit ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY MODAL (from within ops entry) -->
+<div class="modal-bg" id="historyModal">
+  <div class="modal-sheet" style="max-height:92vh">
+    <div class="modal-hdr">
+      <h3>📂 Account History</h3>
+      <button class="modal-close" onclick="closeModal('historyModal')">✕</button>
+    </div>
+    <div class="modal-body" id="historyModalBody">
+      <div class="history-empty">Loading…</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// Global error catcher
+window.onerror = function(msg, src, line, col, err) {
+  document.body.innerHTML += '<div style="position:fixed;top:0;left:0;right:0;background:darkred;color:white;padding:16px;z-index:99999;font-size:13px;word-break:break-all"><strong>JS ERROR:</strong> ' + msg + ' (line ' + line + ')</div>';
+  return false;
+};
+
+// ─── ACCOUNT DATA ────────────────────────────────────────────────────────────
+const _D=`altamarea_53	53 Restaurant	New York Metro	New York
+altamarea_ai	Ai Fiore	New York Metro	New York
+altamarea_crazy	Crazy Pizza	New York Metro	New York
+altamarea_marea	Marea	New York Metro	New York
+alexwang	Alexander Wang Office	New York Metro	New York
+atla	Atla	New York Metro	New York
+cosme	Cosme	New York Metro	New York
+esse	Esse Taco	New York Metro	New York
+cafe_louise	Café Louise Kitchen	New York Metro	New York
+louises_kitchen	Louise's Kitchen	New York Metro	New York
+blindreason	Blindreason Tattoo	New York Metro	New York
+borgo	Borgo	New York Metro	New York
+citywinery	City Winery	New York Metro	New York
+emmysquare	Emmy Square Pizza	New York Metro	New York
+equinox_hotel	Equinox Hotel	New York Metro	New York
+essentials	Essentials	New York Metro	New York
+fatherknows	Father Knows Best	New York Metro	New York
+bond45	Bond 45	New York Metro	New York
+brasserie	Brasserie	New York Metro	New York
+brooklyndiner43	Brooklyn Diner 43	New York Metro	New York
+brooklyndiner57	Brooklyn Diner 57	New York Metro	New York
+redeye	Redeye Grill	New York Metro	New York
+trattoria	Trattoria Dell Arte	New York Metro	New York
+fouquets	Hotel Barriere Fouquets	New York Metro	New York
+gallaghers	Gallaghers	New York Metro	New York
+hinote	Hi-Note	New York Metro	New York
+hh_425	425 Restaurant	New York Metro	New York
+hh_abcv1	ABC-V (1)	New York Metro	New York
+hh_abcv2	ABC-V (2)	New York Metro	New York
+hh_chezmar	Chez Margaux	New York Metro	New York
+hh_gitano	Gitano NYC/Bohemia	New York Metro	New York
+hh_jghoa	Jean Georges HOA	New York Metro	New York
+hh_jgcps	Jean Georges CPS	New York Metro	New York
+hh_malibu	Malibu Farms	New York Metro	New York
+hh_perry	Perry St	New York Metro	New York
+hh_r17	R17 & Catering Kitchen	New York Metro	New York
+hh_riverdeck	River Deck Bar	New York Metro	New York
+hh_fulton	The Fulton	New York Metro	New York
+hh_lawn	The Lawn Club	New York Metro	New York
+hh_tin	Tin Building	New York Metro	New York
+jalao	Jalao	New York Metro	New York
+jeans	Jeans	New York Metro	New York
+lpb_1133	LPB 1133 Broadway	New York Metro	New York
+lpb_1562	LPB 1562 2nd Ave	New York Metro	New York
+lpb_40th	LPB 20 W 40th	New York Metro	New York
+lpb_prince	LPB 54 Prince	New York Metro	New York
+lpb_950	LPB 950 2nd Ave	New York Metro	New York
+lpb_col	LPB Columbus	New York Metro	New York
+lpb_mame	Mame Mezze	New York Metro	New York
+lambsclub	Lamb's Club	New York Metro	New York
+williamvale	William Vale Hotel	New York Metro	New York
+matcha	Matcha	New York Metro	New York
+bar215	Bar 215	New York Metro	New York
+publichotel	Public Hotel	New York Metro	New York
+sanvicente	San Vicente West Village	New York Metro	New York
+skylark	Skylark	New York Metro	New York
+starr_bud	Buddakan	New York Metro	New York
+starr_elvez	El Vez	New York Metro	New York
+starr_elec	Electric Lemon	New York Metro	New York
+starr_lecafe	Le Cafe	New York Metro	New York
+starr_lecou	Le CouCou	New York Metro	New York
+starr_mak	Makoto	New York Metro	New York
+starr_mozDC	Osteria Mozza DC	New York Metro	New York
+starr_pastis_mi	Pastis Miami	New York Metro	New York
+starr_pastis_ny	Pastis NY	New York Metro	New York
+starr_clock	The Clocktower	New York Metro	New York
+starr_occ	The Occidental DC	New York Metro	New York
+starr_upland	Upland	New York Metro	New York
+slims	Slim's	New York Metro	New York
+swingers	Swinger Club	New York Metro	New York
+jajaja_les	Jajaja LES	New York Metro	New York
+jajaja_lic	Jajaja LIC	New York Metro	New York
+jajaja_wv	Jajaja West Village	New York Metro	New York
+jajaja_wb	Jajaja Williamsburg	New York Metro	New York
+ace_hotel_brooklyn	Ace Hotel Brooklyn	New York Metro	Brooklyn
+ambassadors_club	Ambassadors Club	New York Metro	New York
+bad_roman	Bad Roman	New York Metro	New York
+bar_lume	Bar Lume	New York Metro	New York
+bar_primi	Bar Primi	New York Metro	New York
+bar_tulix	Bar Tulix	New York Metro	New York
+beauty_essex_ny	Beauty & Essex	New York Metro	New York
+bowery_meat	Bowery Meat	New York Metro	New York
+cafe_carmellini	Cafe Carmellini	New York Metro	New York
+cafe_llama	Cafe Llama	New York Metro	New York
+carbone	Carbone	New York Metro	New York
+carne_mare	Carne Mare	New York Metro	New York
+carrot_express_brookfield	Carrot Express Brookfield	New York Metro	New York
+carrot_express_bryant_park	Carrot Express Bryant Park	New York Metro	New York
+carrot_express_flatiron	Carrot Express Flatiron	New York Metro	New York
+carrot_express_kenmare	Carrot Express Kenmare	New York Metro	New York
+carrot_express_lexington	Carrot Express Lexington	New York Metro	New York
+casa_lever	Casa Lever	New York Metro	New York
+casa_tua	Casa Tua	New York Metro	New York
+catch_ny	Catch NY	New York Metro	New York
+cha_cha_tang	Cha Cha Tang	New York Metro	New York
+chinese_tuxedo	Chinese Tuxedo	New York Metro	New York
+commerce_inn	Commerce Inn	New York Metro	New York
+corner_store	Corner Store	New York Metro	New York
+crane_club	Crane Club	New York Metro	New York
+devocion_downtown_brooklyn	Devocion Downtown Brooklyn	New York Metro	New York
+devocion_dumbo	Devocion DUMBO	New York Metro	New York
+devocion_flatiron	Devocion Flatiron	New York Metro	New York
+devocion_midtown	Devocion Midtown	New York Metro	New York
+devocion_nomad	Devocion Nomad	New York Metro	New York
+devocion_williamsburg	Devocion Williamsburg	New York Metro	New York
+din_tai_fung	Din Tai Fung	New York Metro	New York
+dirty_french	Dirty French	New York Metro	New York
+docks_off_15th	Docks off 15th	New York Metro	New York
+don_angie	Don Angie	New York Metro	New York
+dream_downtown	Dream Downtown	New York Metro	New York
+dream_midtown	Dream Midtown	New York Metro	New York
+edition_times_square	Edition Times Square	New York Metro	New York
+fasano	Fasano	New York Metro	New York
+flyfish_club	Flyfish Club	New York Metro	New York
+hawksmoor	Hawksmoor	New York Metro	New York
+i_cavallini	i Cavallini	New York Metro	New York
+le_coin	Le Coin	New York Metro	New York
+le_jardiner	Le Jardiner	New York Metro	New York
+lever_club	Lever Club	New York Metro	New York
+limusina	Limusina	New York Metro	New York
+little_luckys	Little Lucky's	New York Metro	New York
+little_maven	Little Maven	New York Metro	New York
+llama_inn	Llama Inn	New York Metro	Brooklyn
+locanda_verde	Locanda Verde	New York Metro	New York
+locanda_verde_hy	Locanda Verde HY	New York Metro	New York
+lure_fishbar	Lure Fishbar	New York Metro	New York
+maison_passarelle	Maison Passarelle	New York Metro	New York
+marquee_ny	Marquee NY	New York Metro	New York
+meduza_ny	Meduza NY	New York Metro	New York
+milos_hudson_yards	Milos Hudson Yards	New York Metro	New York
+milos_midtown	Milos Midtown	New York Metro	New York
+milos_wpb	Milos WPB	New York Metro	West Palm Beach
+minetta_tavern	Minetta Tavern	New York Metro	New York
+mister_dips	Mister Dips	New York Metro	New York
+motek_broadway	Motek Broadway	New York Metro	New York
+moxy_chelsea	Moxy Chelsea	New York Metro	New York
+moxy_east_village	Moxy East Village	New York Metro	New York
+moxy_les	Moxy Lower East Side	New York Metro	New York
+moxy_times_square	Moxy Times Square	New York Metro	New York
+musaafer	Musaafer	New York Metro	New York
+nebula	Nebula	New York Metro	New York
+old_mates	Old Mates	New York Metro	New York
+or_resh	Or-Resh	New York Metro	New York
+papa_san	Papa San	New York Metro	New York
+paris_cafe	Paris Cafe	New York Metro	New York
+parm_battery_park	Parm Battery Park	New York Metro	New York
+parm_mulberry	Parm Mulberry	New York Metro	New York
+peachys	Peachy's	New York Metro	New York
+pura_vida_ny_1	Pura Vida NY (1)	New York Metro	New York
+pura_vida_ny_2	Pura Vida NY (2)	New York Metro	New York
+pura_vida_brooklyn	Pura Vida Brooklyn	New York Metro	Brooklyn
+pura_vida_bryant_park	Pura Vida Bryant Park	New York Metro	New York
+pura_vida_nomad	Pura Vida Nomad	New York Metro	New York
+pura_vida_ues	Pura Vida UES	New York Metro	New York
+quality_bistro	Quality Bistro	New York Metro	New York
+quality_italian	Quality Italian	New York Metro	New York
+quality_meats	Quality Meats	New York Metro	New York
+roccos_walt_whitman	Rocco's Walt Whitman	New York Metro	Huntington
+sadellas_ny	Sadelle's NY	New York Metro	New York
+saint_theos	Saint Theo's	New York Metro	New York
+san_sabino	San Sabino	New York Metro	New York
+sant_ambroues_brookfield	Sant Ambroues Brookfield Place	New York Metro	New York
+sant_ambroues_gala	Sant Ambroues Gala	New York Metro	New York
+sant_ambroues_hanley	Sant Ambroues Hanley	New York Metro	New York
+sant_ambroues_madison_ave	Sant Ambroues Madison Ave	New York Metro	New York
+sant_ambroues_sala	Sant Ambroues Sala	New York Metro	New York
+sant_ambroues_sothebys	Sant Ambroues Sotheby's	New York Metro	New York
+sant_ambroues_west_village	Sant Ambroues West Village	New York Metro	New York
+santi	Santi	New York Metro	New York
+sarabeths_central_park	Sarabeth's Central Park	New York Metro	New York
+sarabeths_docks	Sarabeth's Docks	New York Metro	New York
+sarabeths_park_ave	Sarabeth's Park Ave	New York Metro	New York
+scarpetta	Scarpetta	New York Metro	New York
+seahorse	Seahorse	New York Metro	New York
+smyth_tavern	Smyth Tavern	New York Metro	New York
+soso	Soso	New York Metro	New York
+sparrow_ny	Sparrow NY	New York Metro	New York
+stk_downtown	STK Downtown	New York Metro	New York
+tao_downtown	Tao Downtown	New York Metro	New York
+tao_midtown	Tao Midtown	New York Metro	New York
+the_86	The 86	New York Metro	New York
+the_landing	The Landing	New York Metro	New York
+the_mark	The Mark	New York Metro	New York
+the_peak	The Peak	New York Metro	New York
+tommy_bahamas	Tommy Bahama's	New York Metro	New York
+twin_tails	Twin Tails	New York Metro	New York
+tyger	Tyger	New York Metro	New York
+zou_zou	Zou Zou	New York Metro	New York
+zuma_new_york	Zuma New York	New York Metro	New York
+avra_madison	Avra Madison	New York Metro	New York
+avra_penn	Avra Penn	New York Metro	New York
+avra_rockefeller	Avra Rockefeller	New York Metro	New York
+5th_ave_hotel	5th Avenue Hotel	New York Metro	New York
+sf_15th_st_fisheries	15th St Fisheries	South Florida	Fort Lauderdale
+amazonico_brickell	Amazonico Brickell	South Florida	Miami
+american_social	American Social	South Florida	Fort Lauderdale
+anthonys_runway	Anthony's Runway 84	South Florida	Fort Lauderdale
+aruba	Aruba	South Florida	Lauderdale by the Sea
+astra	Astra	South Florida	Miami
+avalon	Avalon	South Florida	Delray Beach
+avra_miami	Avra Miami	South Florida	Miami
+big_city	Big City	South Florida	Fort Lauderdale
+blue_door	Blue Door	South Florida	West Palm Beach
+bos_beach	Bo's Beach	South Florida	Fort Lauderdale
+bouchon_miami	Bouchon Miami	South Florida	Miami
+brick_tops	Brick Tops	South Florida	Palm Beach
+burt_max	Burt & Max	South Florida	Delray Beach
+cafe_boulud	Cafe Boulud	South Florida	Palm Beach
+capones	Capones	South Florida	Fort Lauderdale
+casadonna	Casadonna	South Florida	Miami
+catch_miami	Catch Miami	South Florida	Miami
+chateau_zz	Chateau ZZ	South Florida	Miami
+city_cellar	City Cellar	South Florida	West Palm Beach
+city_oyster	City Oyster	South Florida	Delray Beach
+cucina	Cucina	South Florida	Palm Beach
+delilah	Delilah	South Florida	Miami
+doho_izakaya	Doho Izakaya & Zitz Sum	South Florida	Miami
+dolce_italian	Dolce Italian	South Florida	Miami
+earls_miami_1	Earl's Miami (1)	South Florida	Miami
+earls_miami_2	Earl's Miami (2)	South Florida	Miami
+earls_ftl	Earl's Fort Lauderdale	South Florida	Fort Lauderdale
+el_tucan_marion	El Tucan/Marion	South Florida	Miami
+elisabettas_wpb	Elisabettas WPB	South Florida	West Palm Beach
+elisabettas_delray	Elisabettas Delray	South Florida	Delray Beach
+emerald_dunes	Emerald Dunes	South Florida	West Palm Beach
+ethos_broward	Ethos Broward	South Florida	Broward
+ethos_ftl	Ethos Fort Lauderdale	South Florida	Fort Lauderdale
+felice_palm_beach	Felice Palm Beach	South Florida	Palm Beach
+fontainebleau_miami	Fontainebleau Miami	South Florida	Miami
+fontainebleau_miami_beach	Fontainebleau Miami Beach	South Florida	Miami Beach
+fresh_kitchen_boca	Fresh Kitchen Boca	South Florida	Boca Raton
+gaia	Gaia	South Florida	Miami Beach
+gekko	Gekko	South Florida	Miami
+grato	Grato	South Florida	Palm Beach
+grease_burger	Grease Burger	South Florida	West Palm Beach
+ha_salon_miami	Ha Salon Miami	South Florida	Miami
+harrys	Harry's	South Florida	Palm Beach
+hells_kitchen_miami	Hell's Kitchen Miami	South Florida	Miami
+hyde_park	Hyde Park	South Florida	Delray Beach
+it_italia_miami	IT Italia Miami	South Florida	Miami
+it_italia_miami_beach	IT Italia Miami Beach	South Florida	Miami Beach
+j_alexanders	J. Alexander's	South Florida	Boca Raton
+jajaja_wynwood	Jajaja Wynwood	South Florida	Miami
+jaxsons	Jaxson's	South Florida	Fort Lauderdale
+jumby_bay	Jumby Bay	South Florida	Jupiter
+kapow_boca	Kapow Boca	South Florida	Boca Raton
+kapow_delray	Kapow Delray	South Florida	Delray Beach
+komodo_miami	Komodo Miami	South Florida	Miami
+la_marina	La Marina	South Florida	Fort Lauderdale
+las_lap	Las Lap	South Florida	Miami Beach
+le_colonial_delray	Le Colonial Delray	South Florida	Delray Beach
+lola_41	Lola 41	South Florida	Palm Beach
+louie_bossi_boca	Louie Bossi Boca	South Florida	Boca Raton
+louie_bossi_ftl	Louie Bossi Fort Lauderdale	South Florida	Fort Lauderdale
+lpm_restaurant	LPM Restaurant and Bar	South Florida	Miami
+mandolin	Mandolin	South Florida	Miami
+maple_ash	Maple & Ash	South Florida	Miami
+marina_village	Marina Village	South Florida	Fort Lauderdale
+marriott_singer_island	Marriott Singer Island	South Florida	Singer Island
+matteos_boca	Matteo's Boca	South Florida	Boca Raton
+matteos_npb	Matteo's North Palm Beach	South Florida	North Palm Beach
+maxs_grille	Max's Grille	South Florida	Boca Raton
+mayami	Mayami	South Florida	Miami
+mimi_chinese	Mimi Chinese	South Florida	Miami
+motek_aventura	Motek Aventura	South Florida	Aventura
+motek_boca	Motek Boca	South Florida	Boca Raton
+motek_brickell	Motek Brickell	South Florida	Miami
+motek_coral_gables	Motek Coral Gables	South Florida	Coral Gables
+motek_miami_beach	Motek Miami Beach	South Florida	Miami Beach
+motek_south_beach	Motek South Beach	South Florida	Miami Beach
+ocean_prime	Ocean Prime	South Florida	Fort Lauderdale
+oceano	Oceano	South Florida	Lake Worth
+old_key_lime	Old Key Lime	South Florida	Lantana
+oro	Oro	South Florida	Miami Beach
+osaka	Osaka	South Florida	Miami
+palm_house	Palm House	South Florida	Palm Beach
+palm_room	Palm Room	South Florida	Fort Lauderdale
+papi_steak	Papi Steak	South Florida	Miami
+pura_vida_miami	Pura Vida Miami	South Florida	Miami
+pura_vida_delray	Pura Vida Delray	South Florida	Delray Beach
+pura_vida_jupiter	Pura Vida Jupiter	South Florida	Jupiter
+pura_vida_wellington	Pura Vida Wellington	South Florida	Wellington
+pura_vida_wpb	Pura Vida West Palm Beach	South Florida	West Palm Beach
+pura_vida_boca	Pura Vida Boca	South Florida	Boca Raton
+pura_vida_coconut_grove	Pura Vida Coconut Grove	South Florida	Coconut Grove
+pura_vida_aventura	Pura Vida Aventura	South Florida	Aventura
+pura_vida_pga	Pura Vida PGA	South Florida	Palm Beach Gardens
+queen	Queen	South Florida	Miami
+racks_farmhouse	Rack's Farmhouse	South Florida	Boca Raton
+rhythm_vine	Rhythm & Vine	South Florida	Fort Lauderdale
+ritz_residences	Ritz Residences	South Florida	West Palm Beach
+roccos_tacos_delray	Rocco's Tacos Delray	South Florida	Delray Beach
+roccos_tacos_wpb	Rocco's Tacos WPB	South Florida	West Palm Beach
+roccos_tacos_ftl	Rocco's Tacos Fort Lauderdale	South Florida	Fort Lauderdale
+roccos_tacos_pbg	Rocco's Tacos Palm Beach Gardens	South Florida	Palm Beach Gardens
+roccos_tacos_boca	Rocco's Tacos Boca	South Florida	Boca Raton
+rosa_sky_bar	Rosa Sky Bar	South Florida	Miami
+sadellas_miami	Sadelle's Miami	South Florida	Miami
+sant_ambroues_palm_beach	Sant Ambroues Palm Beach	South Florida	Palm Beach
+sesame_bakery	Sesame Bakery	South Florida	Miami
+shiso	Shiso	South Florida	Miami
+sicilian_oven_coral_springs	Sicilian Oven Coral Springs	South Florida	Coral Springs
+sicilian_oven_lighthouse_point	Sicilian Oven Lighthouse Point	South Florida	Lighthouse Point
+sicilian_oven_plantation	Sicilian Oven Plantation	South Florida	Plantation
+sicilian_oven_aventura	Sicilian Oven Aventura	South Florida	Aventura
+sicilian_oven_boca	Sicilian Oven Boca	South Florida	Boca Raton
+sicilian_oven_cooper_city	Sicilian Oven Cooper City	South Florida	Cooper City
+sicilian_oven_delray	Sicilian Oven Delray	South Florida	Delray Beach
+sicilian_oven_wellington	Sicilian Oven Wellington	South Florida	Wellington
+sicilian_oven_ftl	Sicilian Oven Fort Lauderdale	South Florida	Fort Lauderdale
+sicilian_oven_pbg	Sicilian Oven Palm Beach Gardens	South Florida	Palm Beach Gardens
+sole_mia	Sole Mia	South Florida	Miami
+south_florida_pga	South Florida PGA	South Florida	West Palm Beach
+sparrow_miami	Sparrow Miami	South Florida	Miami
+st_joan_of_arc	St. Joan of Arc	South Florida	Boca Raton
+strada_in_the_grove	Strada in the Grove	South Florida	Miami
+strawberry_moon	Strawberry Moon	South Florida	Miami
+surf_club	Surf Club	South Florida	Miami
+tacocraft_plantation	Tacocraft Plantation	South Florida	Plantation
+tacocraft_coral_springs	Tacocraft Coral Springs	South Florida	Coral Springs
+tap42_aventura	Tap 42 Aventura	South Florida	Aventura
+tap42_boca	Tap 42 Boca	South Florida	Boca Raton
+tap42_coral_gables	Tap 42 Coral Gables	South Florida	Coral Gables
+tap42_coral_springs	Tap 42 Coral Springs	South Florida	Coral Springs
+tap42_davie	Tap 42 Davie	South Florida	Davie
+tap42_doral	Tap 42 Doral	South Florida	Doral
+tap42_ftl	Tap 42 Fort Lauderdale	South Florida	Fort Lauderdale
+tap42_kendall	Tap 42 Kendall	South Florida	Kendall
+tap42_miami	Tap 42 Miami	South Florida	Miami
+tap42_pga	Tap 42 PGA	South Florida	Palm Beach Gardens
+the_cove_club	The Cove Club	South Florida	West Palm Beach
+the_federal	The Federal	South Florida	Fort Lauderdale
+the_park	The Park	South Florida	West Palm Beach
+the_station_house	The Station House	South Florida	Lantana
+the_wilder	The Wilder	South Florida	Fort Lauderdale
+timbr	Timbr	South Florida	Fort Lauderdale
+toca_madera_miami	Toca Madera Miami	South Florida	Miami
+trevini	Trevini	South Florida	Palm Beach
+vineta_hotel	Vineta Hotel	South Florida	Miami Beach
+vino	Vino	South Florida	Miami
+warren	Warren	South Florida	Delray Beach
+yolo	YOLO	South Florida	Fort Lauderdale
+zuma_miami	Zuma Miami	South Florida	Miami
+big_taco_orlando	Big Taco Orlando	Central Florida	Orlando
+big_taco_oviedo	Big Taco Oviedo	Central Florida	Oviedo
+briarpatch	Briarpatch	Central Florida	Winter Park
+connors_sarasota	Connor's Sarasota	Central Florida	Sarasota
+connors_ft_myers	Connor's Ft. Myers	Central Florida	Ft. Myers
+connors_naples	Connor's Naples	Central Florida	Naples
+earls_orlando	Earl's Orlando	Central Florida	Orlando
+hard_rock_tampa	Hard Rock Tampa	Central Florida	Tampa
+kings_bowl	King's Bowl	Central Florida	Orlando
+le_colonial_naples	Le Colonial Naples	Central Florida	Naples
+pura_vida_sarasota_1	Pura Vida Sarasota (1)	Central Florida	Sarasota
+pura_vida_sarasota_2	Pura Vida Sarasota (2)	Central Florida	Sarasota
+pura_vida_naples_cf	Pura Vida Naples	Central Florida	Naples
+roccos_tacos_tampa	Rocco's Tacos Tampa	Central Florida	Tampa
+roccos_tacos_sarasota	Rocco's Tacos Sarasota	Central Florida	Sarasota
+roccos_tacos_orlando	Rocco's Tacos Orlando	Central Florida	Orlando
+roccos_tacos_naples	Rocco's Tacos Naples	Central Florida	Naples
+tap42_ft_myers	Tap 42 Ft Myers	Central Florida	Ft Myers
+tap42_naples	Tap 42 Naples	Central Florida	Naples
+tibbys_brandon	Tibby's Brandon	Central Florida	Brandon
+tibbys_winter_park	Tibby's Winter Park	Central Florida	Winter Park
+tibbys_alamonte	Tibby's Alamonte Springs	Central Florida	Alamonte Springs
+timpano_tampa	Timpano Tampa	Central Florida	Tampa
+yardhouse_orlando	Yardhouse Orlando	Central Florida	Orlando
+tn_1230_club	1230 Club	Tennessee	Nashville
+aba_nashville	Aba	Tennessee	Nashville
+barcelona_wine_bar	Barcelona Wine Bar	Tennessee	Nashville
+barstool_nashville	Barstool Nashville	Tennessee	Nashville
+craigs	Craig's	Tennessee	Nashville
+culaccino_franklin	Culaccino Franklin	Tennessee	Franklin
+culaccino_nashville	Culaccino Nashville	Tennessee	Nashville
+culinary_dropout	Culinary Dropout	Tennessee	Nashville
+la_jackson_marsh_house	LA Jackson & Marsh House	Tennessee	Nashville
+mels	Mel's	Tennessee	Nashville
+pinewood_social	Pinewood Social	Tennessee	Nashville
+sushi_san	Sushi San	Tennessee	Nashville
+the_finch	The Finch	Tennessee	Nashville
+the_joseph	The Joseph	Tennessee	Nashville
+avra_dallas	Avra Dallas	Texas	Dallas
+backyard_dallas	Backyard	Texas	Dallas
+bosscat_kitchen	Bosscat Kitchen	Texas	Dallas
+catch_dallas	Catch Dallas	Texas	Dallas
+dead_rabbit_austin	Dead Rabbit Austin	Texas	Austin
+greenlight_social	Greenlight Social	Texas	Dallas
+harwood_docent_steak	Harwood Docent Steak	Texas	Dallas
+harwood_dolce_riviera	Harwood Dolce Riviera	Texas	Dallas
+harwood_elephant_east	Harwood Elephant East	Texas	Dallas
+harwood_fig_favor	Harwood Fig & Favor	Texas	Dallas
+harwood_happiest_hour	Harwood Happiest Hour	Texas	Dallas
+harwood_arms	Harwood Arms	Texas	Dallas
+harwood_marie_gabrielle	Harwood Marie Gabrielle	Texas	Dallas
+harwood_mercat_bistro	Harwood Mercat Bistro	Texas	Dallas
+harwood_nda	Harwood NDA	Texas	Dallas
+harwood_poco_fiasco	Harwood Poco Fiasco	Texas	Dallas
+harwood_saint_ann	Harwood Saint Ann	Texas	Dallas
+harwood_te_deseo	Harwood Te Deseo	Texas	Dallas
+harwood_tequila_social	Harwood Tequila Social	Texas	Dallas
+komodo_dallas	Komodo Dallas	Texas	Dallas
+le_colonial_houston	Le Colonial Houston	Texas	Houston
+meduza_houston	Meduza Houston	Texas	Houston
+meehans	Meehan's	Texas	Mansfield
+ruth_chris_austin	Ruth Chris Austin	Texas	Austin
+stk_dallas	STK Dallas	Texas	Dallas
+ten_sushi	Ten Sushi	Texas	Dallas
+toca_madera_houston	Toca Madera Houston	Texas	Houston
+yardhouse_austin	Yardhouse Austin	Texas	Austin
+amaya	Amaya	Las Vegas	Las Vegas
+barbershop	Barbershop	Las Vegas	Las Vegas
+beauty_essex_lv	Beauty & Essex LV	Las Vegas	Las Vegas
+beer_park_cheri	Beer Park/Cheri	Las Vegas	Las Vegas
+buddy_vs	Buddy V's	Las Vegas	Las Vegas
+clique	Clique	Las Vegas	Las Vegas
+el_segundo_happy_camper	El Segundo/Happy Camper	Las Vegas	Las Vegas
+electra	Electra	Las Vegas	Las Vegas
+ha_salon_lv	Ha Salon LV	Las Vegas	Las Vegas
+hakkasan	Hakkasan	Las Vegas	Las Vegas
+jason_aldean	Jason Aldean	Las Vegas	Las Vegas
+juliet	Juliet	Las Vegas	Las Vegas
+lavo_vegas	Lavo Vegas	Las Vegas	Las Vegas
+marquee_lv	Marquee LV	Las Vegas	Las Vegas
+miznon_lv	Miznon LV	Las Vegas	Las Vegas
+omnia	Omnia	Las Vegas	Las Vegas
+tao_beach	Tao Beach	Las Vegas	Las Vegas
+tao_nightclub	Tao Nightclub	Las Vegas	Las Vegas
+tao_vegas	Tao Vegas	Las Vegas	Las Vegas
+toca_madera_lv	Toca Madera LV	Las Vegas	Las Vegas
+white_whale	White Whale	Las Vegas	Las Vegas
+zuma_las_vegas	Zuma Las Vegas	Las Vegas	Las Vegas
+buck_rider	Buck & Rider	Arizona	Phoenix
+caesars_republic_luna	Caesar's Republic Luna	Arizona	Scottsdale
+caesars_republic_pronto	Caesar's Republic Pronto	Arizona	Scottsdale
+caesars_republic_wolf	Caesar's Republic Wolf	Arizona	Scottsdale
+camello	Camello	Arizona	Phoenix
+catch_scottsdale	Catch Scottsdale	Arizona	Scottsdale
+ingos	Ingo's	Arizona	Phoenix
+jing_scottsdale	Jing Scottsdale	Arizona	Scottsdale
+little_pickle	Little Pickle	Arizona	Phoenix
+shiv_supper_club	Shiv Supper Club	Arizona	Scottsdale
+the_mercer	The Mercer	Arizona	Phoenix
+three_thirty_three	Three Thirty Three	Arizona	Tempe
+toca_madera_scottsdale	Toca Madera Scottsdale	Arizona	Scottsdale
+wren_wolf	Wren & Wolf	Arizona	Scottsdale`;
+
+const ALL_ACCOUNTS = _D.trim().split('\n').map(l => {
+  const [id,name,region,city] = l.split('\t');
+  return {id,name,region,city};
+});
+let ACCOUNTS = {};
+ALL_ACCOUNTS.forEach(a => { ACCOUNTS[a.id] = {...a}; });
+
+const REGIONS = ["New York Metro","South Florida","Central Florida","Tennessee","Texas","Las Vegas","Arizona","Washington DC"];
+const CUTOFF_TIMES = {
+  "New York Metro":{cutoff:"23:00"},
+  "Washington DC":{cutoff:"23:00"},
+  "South Florida":{cutoff:"23:00"},
+  "Tennessee":{cutoff:"23:00"},
+  "Las Vegas":{cutoff:"23:00"},
+  "Arizona":{cutoff:"23:00"},
+  "Texas":{cutoff:"23:00"},
+  "Central Florida":{cutoff:"23:00"}
+};
+const EMAIL_TO = 'Rob@cjsglobal.com,gabriella@cjsglobal.com';
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let session = { mm:null, region:null, filter:'all', opsRegion:'New York Metro' };
+
+// ─── PERSISTENCE ─────────────────────────────────────────────────────────────
+// cjs_logs_v3      : today's working logs { [accountId]: logEntry }
+// cjs_history_v1   : all-time history { [accountId]: [ { date, ...logEntry } ] }
+// cjs_criticals_v1 : open criticals [ { id, accountId, accountName, region, city, noteText, date, resolvedBy, resolvedAt } ]
+
+function loadLogs()      { try { return JSON.parse(localStorage.getItem('cjs_logs_v3')||'{}'); } catch(e) { return {}; } }
+function saveLogs()      { try { localStorage.setItem('cjs_logs_v3', JSON.stringify(logs)); } catch(e) {} }
+
+function loadHistory()   { try { return JSON.parse(localStorage.getItem('cjs_history_v1')||'{}'); } catch(e) { return {}; } }
+function saveHistory()   { try { localStorage.setItem('cjs_history_v1', JSON.stringify(history)); } catch(e) {} }
+
+function loadCriticals() { try { return JSON.parse(localStorage.getItem('cjs_criticals_v1')||'[]'); } catch(e) { return []; } }
+function saveCriticals() { try { localStorage.setItem('cjs_criticals_v1', JSON.stringify(criticals)); } catch(e) {} }
+
+let logs      = loadLogs();
+let history   = loadHistory();    // permanent record
+let criticals = loadCriticals();  // open critical items checklist
+
+// Commit today's logs into history (called on submit or when ops views)
+function commitToHistory() {
+  Object.entries(logs).forEach(([id, log]) => {
+    if (!log.savedBy) return; // skip unsaved
+    if (!history[id]) history[id] = [];
+    const dateKey = fmt(new Date());
+    // Avoid duplicate commits for same day + same MM
+    const already = history[id].find(e => e.date === dateKey && e.savedBy === log.savedBy);
+    if (!already) {
+      history[id].push({ ...log, date: dateKey, committedAt: new Date().toISOString() });
+    }
+    // Extract CRITICAL notes into the criticals checklist
+    (log.notes||[]).forEach(n => {
+      if (n.type !== 'CRITICAL') return;
+      const acct = ACCOUNTS[id] || { name: id, region:'—', city:'—' };
+      const dupKey = id + '|' + dateKey + '|' + n.text;
+      if (!criticals.find(c => c.key === dupKey)) {
+        criticals.push({
+          key: dupKey,
+          accountId: id,
+          accountName: acct.name,
+          region: acct.region,
+          city: acct.city,
+          noteText: n.text,
+          date: dateKey,
+          filedBy: log.savedBy,
+          resolved: false,
+          resolvedBy: null,
+          resolvedAt: null
+        });
+      }
+    });
+  });
+  saveHistory();
+  saveCriticals();
+}
+
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function fmt(d) { return d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}); }
+function fmtTime(d) { return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function toast(msg, dur=2200, color='var(--green)') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── URGENCY HELPERS ─────────────────────────────────────────────────────────
+function isIssue(type) { return type==='CONCERN'||type==='URGENT'||type==='CRITICAL'; }
+function severityOf(log) {
+  const notes = log.notes||[];
+  if (notes.some(n=>n.type==='CRITICAL')) return 3;
+  if (notes.some(n=>n.type==='URGENT'))   return 2;
+  if (notes.some(n=>n.type==='CONCERN'))  return 1;
+  return 0;
+}
+function issueClass(log) {
+  const s = severityOf(log);
+  if (s===3) return 'critical';
+  if (s===2) return 'urgent';
+  if (s===1) return 'concern';
+  return '';
+}
+
+// ─── CUTOFF TIMER ────────────────────────────────────────────────────────────
+function updateCutoff() {
+  if (!session.region) return;
+  const cfg = CUTOFF_TIMES[session.region] || {cutoff:'23:00'};
+  const now = new Date();
+  const [ch,cm] = cfg.cutoff.split(':').map(Number);
+  const cutoff = new Date(now);
+  cutoff.setHours(ch, cm, 0, 0);
+  const diff = cutoff - now;
+  const chip = document.getElementById('cutoffChip');
+  if (!chip) return;
+  if (diff <= 0) {
+    chip.textContent = 'CLOSED'; chip.className = 'cutoff-chip closed';
+  } else if (diff < 3600000) {
+    chip.textContent = Math.ceil(diff/60000) + 'm left'; chip.className = 'cutoff-chip warning';
+  } else {
+    const h = Math.floor(diff/3600000), m = Math.floor((diff%3600000)/60000);
+    chip.textContent = h + 'h ' + m + 'm'; chip.className = 'cutoff-chip';
+  }
+}
+setInterval(updateCutoff, 30000);
+
+// ─── LOGIN ───────────────────────────────────────────────────────────────────
+function loginMM() {
+  try {
+    const val = document.getElementById('mmSelect').value;
+    if (!val) { toast('Please select your name', 2000, 'var(--red)'); return; }
+    const [mm, region] = val.split('|');
+    session.mm = mm; session.region = region; session.filter = 'all';
+    document.getElementById('mmFirstName').textContent = mm.split(' ')[0];
+    document.getElementById('wsDate').textContent = fmt(new Date());
+    document.getElementById('regionPill').textContent = region;
+    showScreen('worksheetScreen');
+    updateCutoff();
+    renderAccountList();
+  } catch(err) {
+    document.body.innerHTML += '<div style="position:fixed;top:0;left:0;right:0;background:red;color:white;padding:20px;z-index:9999;font-size:14px;word-break:break-all">ERROR: ' + err.message + ' | ' + err.stack + '</div>';
+  }
+}
+function enterOps() {
+  commitToHistory(); // snapshot any current logs into history
+  session.opsNav = 'today';
+  showScreen('opsScreen');
+  updateCriticalBadge();
+  renderOpsTabs();
+  renderOpsContent();
+}
+function goToLogin() { showScreen('loginScreen'); }
+
+// ─── WORKSHEET ───────────────────────────────────────────────────────────────
+function regionAccounts() {
+  return ALL_ACCOUNTS.filter(a => a.region === session.region);
+}
+
+function setFilter(f, btn) {
+  session.filter = f;
+  document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAccountList();
+}
+
+function renderAccountList() {
+  const search = (document.getElementById('searchInput').value || '').toLowerCase();
+  let list = regionAccounts();
+
+  if (session.filter === 'pending')  list = list.filter(a => !logs[a.id]);
+  else if (session.filter === 'done') list = list.filter(a => logs[a.id]);
+  else if (session.filter === 'issue') list = list.filter(a => logs[a.id] && (logs[a.id].notes||[]).some(n => isIssue(n.type)));
+  else if (session.filter === 'reminder') list = list.filter(a => logs[a.id] && (logs[a.id].notes||[]).some(n => n.type==='REMINDER'));
+
+  if (search) list = list.filter(a => a.name.toLowerCase().includes(search) || a.city.toLowerCase().includes(search));
+
+  // progress (always against full region list)
+  const all = regionAccounts();
+  const done = all.filter(a => logs[a.id]).length;
+  const pct = all.length ? Math.round(done/all.length*100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = done + ' of ' + all.length + ' accounts logged';
+
+  // update submit button
+  const btn = document.getElementById('submitBtn');
+  if (done === all.length && all.length > 0) {
+    btn.classList.add('all-done');
+    btn.innerHTML = '✅ All Done — Submit Report';
+  } else {
+    btn.classList.remove('all-done');
+    btn.innerHTML = '📤 Submit Tonight\'s Report';
+  }
+
+  // Group by city for multi-city regions
+  const byCity = {};
+  list.forEach(a => {
+    const key = a.city || '—';
+    if (!byCity[key]) byCity[key] = [];
+    byCity[key].push(a);
+  });
+  const cities = Object.keys(byCity).sort();
+  const multiCity = cities.length > 1;
+
+  const el = document.getElementById('acctList');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><h3>No accounts found</h3><p>' +
+      (session.filter !== 'all' ? 'Try a different filter or search' : 'Add a custom account with +') + '</p></div>';
+    return;
+  }
+
+  let html = '';
+  cities.forEach(city => {
+    if (multiCity) html += '<div class="group-label">' + esc(city) + '</div>';
+    byCity[city].forEach(a => { html += renderCard(a); });
+  });
+  el.innerHTML = html;
+}
+
+function renderCard(a) {
+  const log = logs[a.id];
+  const hasIssue = log && (log.notes||[]).some(n => isIssue(n.type));
+  const severity = log ? issueClass(log) : '';
+  const isDone = !!log;
+  let badges = '';
+  if (log) {
+    if (log.visitType === 'V') badges += '<span class="mini-badge v">V</span>';
+    if (log.visitType === 'R') badges += '<span class="mini-badge r">R</span>';
+    const nc = (log.notes||[]).filter(n=>n.type==='NOTE').length;
+    const rc = (log.notes||[]).filter(n=>n.type==='REMINDER').length;
+    if (severity==='critical') badges += '<span class="mini-badge critical">CRITICAL</span>';
+    else if (severity==='urgent') badges += '<span class="mini-badge urgent">URGENT</span>';
+    else if (severity==='concern') badges += '<span class="mini-badge concern">CONCERN</span>';
+    if (rc) badges += '<span class="mini-badge reminder">R</span>';
+    if (nc) badges += '<span class="mini-badge note">' + nc + '</span>';
+  }
+  const cityLine = a.city && a.city !== (session.region) ? '<div class="acct-city">' + esc(a.city) + '</div>' : '';
+  return '<div class="acct-card' + (isDone?' logged':'') + (severity?' '+severity+'-card':'') + '" id="card_' + a.id + '">' +
+    '<div class="acct-header" onclick="toggleCard(\'' + a.id + '\')">' +
+      '<div class="status-dot' + (severity==='critical'?' critical':severity==='urgent'?' urgent':severity==='concern'?' concern':isDone?' done':'') + '"></div>' +
+      '<div class="acct-info"><div class="acct-name">' + esc(a.name) + '</div>' + cityLine + '</div>' +
+      '<div class="acct-badges">' + badges + '</div>' +
+      '<div class="acct-chevron" id="chev_' + a.id + '">▼</div>' +
+    '</div>' +
+    '<div class="acct-form" id="form_' + a.id + '">' + renderForm(a) + '</div>' +
+  '</div>';
+}
+
+function renderForm(a) {
+  const log = logs[a.id] || {};
+  const notes = log.notes || [];
+
+  const notesHtml = notes.map((n,i) => noteRow(a.id, i, n)).join('');
+  const saveMeta = log.savedBy ? '<div class="save-meta">Last saved by ' + esc(log.savedBy) + (log.savedAt ? ' at ' + log.savedAt : '') + '</div>' : '';
+
+  return '<div style="padding-top:0.75rem">' +
+    '<div class="vtype-row">' +
+      '<button class="vtype-btn' + (log.visitType==='V'?' sel-V':'') + '" onclick="setVType(\'' + a.id + '\',\'V\',this)">V — In Person</button>' +
+      '<button class="vtype-btn' + (log.visitType==='R'?' sel-R':'') + '" onclick="setVType(\'' + a.id + '\',\'R\',this)">R — Remote</button>' +
+    '</div>' +
+    '<div class="form-row">' +
+      '<div class="fg"><label>Arrival / Contact Time</label>' +
+      '<input type="time" id="arr_' + a.id + '" value="' + esc(log.arrivalTime||'') + '" onchange="updateField(\'' + a.id + '\',\'arrivalTime\',this.value)" /></div>' +
+      '<div class="fg"><label>Met With</label>' +
+      '<input type="text" id="con_' + a.id + '" placeholder="Name (Title)" value="' + esc(log.contact||'') + '" oninput="updateField(\'' + a.id + '\',\'contact\',this.value)" /></div>' +
+    '</div>' +
+    '<label class="no-issues-row" onclick="toggleNoIssues(\'' + a.id + '\')">' +
+      '<input type="checkbox" id="noi_' + a.id + '"' + (log.noIssues?' checked':'') + ' onclick="event.stopPropagation();toggleNoIssues(\'' + a.id + '\')" />' +
+      '<span>No issues to report</span></label>' +
+    '<div class="section-label">Notes</div>' +
+    '<div id="notes_' + a.id + '">' + notesHtml + '</div>' +
+    '<button class="add-note-btn" onclick="addNote(\'' + a.id + '\')">＋ Add Note</button>' +
+
+    saveMeta +
+    '<button class="save-btn' + (log.savedBy?' saved':'') + '" id="savebtn_' + a.id + '" onclick="saveEntry(\'' + a.id + '\')">' +
+      (log.savedBy ? '✓ Saved' : 'Save Entry') + '</button>' +
+  '</div>';
+}
+
+function noteRow(id, i, n) {
+  return '<div class="note-item" id="ni_' + id + '_' + i + '">' +
+    '<select class="note-type-sel" onchange="updateNoteType(\'' + id + '\',' + i + ',this.value)">' +
+      ['NOTE','REMINDER','CONCERN','URGENT','CRITICAL','ACTION'].map(t => '<option' + (n.type===t?' selected':'') + '>' + t + '</option>').join('') +
+    '</select>' +
+    '<input class="note-inp" value="' + esc(n.text) + '" placeholder="Enter note…" oninput="updateNoteText(\'' + id + '\',' + i + ',this.value)" />' +
+    '<button class="note-del" onclick="removeNote(\'' + id + '\',' + i + ')">✕</button>' +
+  '</div>';
+}
+
+function toggleCard(id) {
+  const form = document.getElementById('form_' + id);
+  const chev = document.getElementById('chev_' + id);
+  const open = form.classList.toggle('open');
+  if (chev) chev.classList.toggle('open', open);
+}
+
+function ensureLog(id) {
+  if (!logs[id]) logs[id] = {visitType:'',arrivalTime:'',contact:'',noIssues:false,notes:[]};
+}
+
+function setVType(id, type, btn) {
+  ensureLog(id);
+  logs[id].visitType = type;
+  btn.closest('.vtype-row').querySelectorAll('.vtype-btn').forEach(b => b.classList.remove('sel-V','sel-R'));
+  btn.classList.add('sel-' + type);
+}
+
+function updateField(id, field, val) { ensureLog(id); logs[id][field] = val; }
+
+function toggleNoIssues(id) {
+  ensureLog(id);
+  logs[id].noIssues = !logs[id].noIssues;
+  const cb = document.getElementById('noi_' + id);
+  if (cb) cb.checked = logs[id].noIssues;
+}
+
+function addNote(id) {
+  ensureLog(id); logs[id].notes.push({type:'NOTE',text:''});
+  refreshNotes(id);
+}
+function removeNote(id, i) {
+  ensureLog(id); logs[id].notes.splice(i,1); refreshNotes(id);
+}
+function updateNoteType(id, i, val) { ensureLog(id); if(logs[id].notes[i]) logs[id].notes[i].type = val; }
+function updateNoteText(id, i, val) { ensureLog(id); if(logs[id].notes[i]) logs[id].notes[i].text = val; }
+function refreshNotes(id) {
+  const el = document.getElementById('notes_' + id);
+  if (!el) return;
+  el.innerHTML = (logs[id]||{notes:[]}).notes.map((n,i) => noteRow(id,i,n)).join('');
+}
+
+
+function saveEntry(id) {
+  ensureLog(id);
+  // sync any inputs
+  const arrEl = document.getElementById('arr_' + id);
+  const conEl = document.getElementById('con_' + id);
+  if (arrEl) logs[id].arrivalTime = arrEl.value;
+  if (conEl) logs[id].contact = conEl.value;
+  // sync notes
+  document.querySelectorAll('#notes_' + id + ' .note-inp').forEach((inp,i) => {
+    const sel = document.querySelector('#ni_' + id + '_' + i + ' .note-type-sel');
+    if (logs[id].notes[i]) { logs[id].notes[i].text = inp.value; if(sel) logs[id].notes[i].type = sel.value; }
+  });
+  logs[id].savedBy = session.mm;
+  logs[id].savedAt = fmtTime(new Date());
+  saveLogs(); // persist to localStorage
+
+  // Update save button in place (no full re-render)
+  const btn = document.getElementById('savebtn_' + id);
+  if (btn) { btn.textContent = '✓ Saved'; btn.classList.add('saved'); }
+
+  // Update card border/dot in place
+  const card = document.getElementById('card_' + id);
+  if (card) {
+    const sev = issueClass(logs[id]);
+    card.classList.toggle('logged', true);
+    card.classList.remove('concern-card','urgent-card','critical-card');
+    if (sev) card.classList.add(sev + '-card');
+    const dot = card.querySelector('.status-dot');
+    if (dot) dot.className = 'status-dot ' + (sev || 'done');
+  }
+
+  // Update progress bar without re-rendering the whole list
+  const all = regionAccounts();
+  const done = all.filter(a => logs[a.id]).length;
+  const pct = all.length ? Math.round(done/all.length*100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = done + ' of ' + all.length + ' accounts logged';
+  const submitBtn = document.getElementById('submitBtn');
+  if (done === all.length) { submitBtn.classList.add('all-done'); submitBtn.innerHTML = '✅ All Done — Submit Report'; }
+
+  toast('✓ Entry saved');
+}
+
+function addCustomAccount() {
+  const name = prompt('Enter account / location name:');
+  if (!name || !name.trim()) return;
+  const id = 'custom_' + Date.now();
+  ACCOUNTS[id] = {id, name:name.trim(), region:session.region, city:'Custom'};
+  ALL_ACCOUNTS.push(ACCOUNTS[id]);
+  renderAccountList();
+  setTimeout(() => {
+    const card = document.getElementById('card_' + id);
+    if (card) { card.scrollIntoView({behavior:'smooth',block:'center'}); toggleCard(id); }
+  }, 100);
+}
+
+function showSubmitConfirm() {
+  const all = regionAccounts();
+  const done = all.filter(a => logs[a.id]).length;
+  const pending = all.length - done;
+  document.getElementById('confirmText').textContent = pending > 0
+    ? done + ' of ' + all.length + ' accounts logged. ' + pending + ' still pending. Submit anyway?'
+    : 'All ' + all.length + ' accounts logged. Ready to submit!';
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+function submitReport() {
+  closeModal('confirmModal');
+  commitToHistory();
+  session.submitted = true;
+  toast('✓ Report submitted! Great work tonight.', 3500);
+  const btn = document.getElementById('submitBtn');
+  btn.innerHTML = '✅ Report Submitted';
+  btn.style.background = 'var(--green)';
+  btn.style.boxShadow = '0 8px 32px rgba(61,184,122,0.3)';
+  btn.onclick = null;
+}
+
+// ─── OPS ─────────────────────────────────────────────────────────────────────
+function renderOpsTabs() {
+  document.getElementById('opsTabs').innerHTML =
+    ['All', ...REGIONS].map(r =>
+      '<button class="ops-tab' + (session.opsRegion===r?' active':'') + '" onclick="setOpsRegion(\'' + r + '\')">' + r + '</button>'
+    ).join('');
+}
+
+function setOpsRegion(r) {
+  session.opsRegion = r;
+  renderOpsTabs();
+  renderOpsContent();
+}
+
+function opsAccounts() {
+  return session.opsRegion === 'All'
+    ? ALL_ACCOUNTS
+    : ALL_ACCOUNTS.filter(a => a.region === session.opsRegion);
+}
+
+function renderOpsContent() {
+  const accts = opsAccounts();
+  const logged = accts.filter(a => logs[a.id]);
+  const issues = logged.filter(a => (logs[a.id].notes||[]).some(n=>isIssue(n.type)));
+  const criticals = logged.filter(a => (logs[a.id].notes||[]).some(n=>n.type==='CRITICAL'));
+  const reminders = logged.filter(a => (logs[a.id].notes||[]).some(n=>n.type==='REMINDER'));
+
+  let html = '<div class="stats-grid">' +
+    statCell(accts.length, 'Accounts', '') +
+    statCell(logged.length, 'Logged', logged.length===accts.length&&accts.length>0?'green':'') +
+    statCell(criticals.length, 'Critical', criticals.length?'red':'') +
+    '</div><div class="stats-grid">' +
+    statCell(issues.length, 'All Issues', issues.length?'red':'') +
+    statCell(accts.length - logged.length, 'Pending', (accts.length-logged.length)?'red':'') +
+    '</div>';
+
+  if (!logged.length) {
+    html += '<div class="empty-state"><div class="icon">📋</div><h3>No entries yet</h3><p>Market Managers haven\'t submitted reports for this region yet</p></div>';
+    document.getElementById('opsContent').innerHTML = html;
+    return;
+  }
+
+  // Sort: issues first, then alphabetical
+  const sorted = [...logged].sort((a,b) => {
+    const as = severityOf(logs[a.id]), bs = severityOf(logs[b.id]);
+    if (as !== bs) return bs - as; // higher severity first
+    return a.name.localeCompare(b.name);
+  });
+
+  if (session.opsRegion === 'All') {
+    // Group by region
+    const byRegion = {};
+    sorted.forEach(a => { if(!byRegion[a.region]) byRegion[a.region]=[]; byRegion[a.region].push(a); });
+    REGIONS.forEach(r => {
+      if (!byRegion[r]) return;
+      html += '<div class="ops-region-hdr">' + r + '</div>';
+      byRegion[r].forEach((a,i) => { html += opsEntryHtml(a, r + '_' + i); });
+    });
+  } else {
+    sorted.forEach((a,i) => { html += opsEntryHtml(a, i); });
+  }
+
+  document.getElementById('opsContent').innerHTML = html;
+}
+
+function statCell(n, label, colorClass) {
+  return '<div class="stat-cell"><div class="n' + (colorClass?' '+colorClass:'') + '">' + n + '</div><div class="l">' + label + '</div></div>';
+}
+
+function opsEntryHtml(a, idx) {
+  const log = logs[a.id];
+  const sev = issueClass(log);
+  const vBadge = log.visitType ? '<span class="mini-badge ' + log.visitType.toLowerCase() + '">' + log.visitType + '</span>' : '';
+  let sevBadge = '';
+  if (sev==='critical') sevBadge = '<span class="mini-badge critical">CRITICAL</span>';
+  else if (sev==='urgent') sevBadge = '<span class="mini-badge urgent">URGENT</span>';
+  else if (sev==='concern') sevBadge = '<span class="mini-badge concern">CONCERN</span>';
+
+  const metaParts = [];
+  if (log.arrivalTime) {
+    const t = log.arrivalTime.includes(':') && log.arrivalTime.length <= 5
+      ? formatTimeDisplay(log.arrivalTime) : log.arrivalTime;
+    metaParts.push(log.visitType==='R' ? 'Called @ ' + t : 'Arrived @ ' + t);
+  }
+  if (log.contact) metaParts.push('Met with ' + log.contact);
+
+  const notesHtml = log.noIssues
+    ? '<div class="no-issues-tag">No issues to report</div>'
+    : (log.notes||[]).length
+      ? (log.notes||[]).map(n => '<div class="ops-note"><span class="note-tag ' + n.type + '">' + n.type + '</span><span>' + esc(n.text) + '</span></div>').join('')
+      : '<div class="no-issues-tag">No notes entered</div>';
+
+
+  return '<div class="ops-entry' + (sev?' ops-'+sev:'') + '" id="opse_' + idx + '">' +
+    '<div class="ops-entry-hdr" onclick="toggleOpsEntry(' + idx + ')">' +
+      '<div><div class="ops-entry-name">' + esc(a.name) + '</div>' +
+      '<div class="ops-entry-city">' + esc(a.city) + '</div></div>' +
+      '<div style="display:flex;gap:0.35rem;align-items:center;flex-shrink:0">' +
+        vBadge + sevBadge +
+        '<span style="color:var(--muted);font-size:0.7rem;transition:transform 0.2s" id="opschev_' + idx + '">▼</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="ops-entry-body" id="opsb_' + idx + '">' +
+      '<div class="ops-meta">' + metaParts.join(' · ') + '</div>' +
+      notesHtml +
+      '<div class="ops-by">Filed by ' + esc(log.savedBy||'—') + (log.savedAt?' at '+log.savedAt:'') + '</div>' +
+      '<button onclick="viewAccountHistory(\'' + a.id + '\')" style="margin-top:0.6rem;width:100%;padding:0.5rem;border-radius:6px;border:1px solid var(--border);background:none;color:var(--muted);font-size:0.78rem;font-family:var(--display);cursor:pointer;font-weight:600;letter-spacing:0.06em">📂 View Full History</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function toggleOpsEntry(idx) {
+  const body = document.getElementById('opsb_' + idx);
+  const chev = document.getElementById('opschev_' + idx);
+  const open = body.classList.toggle('open');
+  if (chev) chev.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+function formatTimeDisplay(t) {
+  if (!t) return '';
+  const [h,m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  return h12 + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+}
+
+// ─── OPS NAV (Tonight / Criticals / History) ─────────────────────────────────
+function setOpsNav(tab) {
+  session.opsNav = tab;
+  ['today','criticals','history'].forEach(t => {
+    document.getElementById('nav' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t===tab);
+    document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = t===tab ? 'flex' : 'none';
+  });
+  if (tab === 'criticals') renderCriticals();
+  if (tab === 'history')   renderHistoryAccountList();
+}
+
+function updateCriticalBadge() {
+  const open = criticals.filter(c => !c.resolved).length;
+  const badge = document.getElementById('criticalBadge');
+  if (badge) {
+    badge.textContent = open;
+    badge.style.display = open ? 'inline-block' : 'none';
+  }
+}
+
+// ─── CRITICALS PANEL ─────────────────────────────────────────────────────────
+function renderCriticals() {
+  const open   = criticals.filter(c => !c.resolved);
+  const closed = criticals.filter(c => c.resolved);
+  const all = [...open, ...closed];
+  const el = document.getElementById('criticalList');
+
+  if (!all.length) {
+    el.innerHTML = '<div class="no-criticals"><div class="icon">✅</div><h3>All Clear</h3><p>No critical issues on record</p></div>';
+    return;
+  }
+
+  let html = '';
+  if (open.length) {
+    html += '<div style="font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--red);padding:0.5rem 0 0.5rem;font-weight:700">' + open.length + ' OPEN CRITICAL' + (open.length>1?'S':'') + '</div>';
+    open.forEach((c, i) => { html += criticalItemHtml(c, criticals.indexOf(c), false); });
+  }
+  if (closed.length) {
+    html += '<div style="font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);padding:1rem 0 0.5rem;margin-top:0.5rem;border-top:1px solid var(--border)">' + closed.length + ' RESOLVED</div>';
+    closed.forEach((c) => { html += criticalItemHtml(c, criticals.indexOf(c), true); });
+  }
+  el.innerHTML = html;
+}
+
+function criticalItemHtml(c, idx, resolved) {
+  return '<div class="critical-item' + (resolved?' resolved':'') + '">' +
+    '<div class="critical-item-hdr">' +
+      '<div><div class="critical-item-name">' + esc(c.accountName) + '</div>' +
+        '<div class="critical-item-region">' + esc(c.region) + ' · ' + esc(c.city) + '</div>' +
+      '</div>' +
+      '<div class="critical-item-date">' + esc(c.date) + '</div>' +
+    '</div>' +
+    '<div class="critical-note-text">' + esc(c.noteText) + '</div>' +
+    '<div style="font-size:0.68rem;color:var(--muted);margin-bottom:0.6rem">Filed by ' + esc(c.filedBy||'—') + '</div>' +
+    (resolved
+      ? '<div class="critical-resolved-tag">✅ Resolved<div class="critical-resolved-by">by ' + esc(c.resolvedBy||'—') + (c.resolvedAt?' · '+c.resolvedAt:'') + '</div></div>'
+      : '<button class="critical-resolve-btn" onclick="resolveCritical(' + idx + ')">✓ Mark as Resolved</button>'
+    ) +
+  '</div>';
+}
+
+function resolveCritical(idx) {
+  const who = prompt('Resolved by (enter your name):');
+  if (!who || !who.trim()) return;
+  criticals[idx].resolved = true;
+  criticals[idx].resolvedBy = who.trim();
+  criticals[idx].resolvedAt = fmtTime(new Date());
+  saveCriticals();
+  updateCriticalBadge();
+  renderCriticals();
+  toast('✓ Critical marked resolved');
+}
+
+// ─── HISTORY PANEL ───────────────────────────────────────────────────────────
+let historySelectedId = null;
+
+function renderHistoryAccountList() {
+  const search = (document.getElementById('historySearch').value||'').toLowerCase();
+  // Show all accounts that have any history
+  const withHistory = ALL_ACCOUNTS.filter(a => {
+    const hasHist = (history[a.id]||[]).length > 0;
+    const hasLog  = !!logs[a.id];
+    if (!hasHist && !hasLog) return false;
+    if (search) return a.name.toLowerCase().includes(search) || a.city.toLowerCase().includes(search);
+    return true;
+  }).sort((a,b) => a.name.localeCompare(b.name));
+
+  const el = document.getElementById('historyAcctList');
+  if (!withHistory.length) {
+    el.innerHTML = '<div style="padding:1rem;font-size:0.82rem;color:var(--muted);text-align:center">' +
+      (search ? 'No accounts match' : 'No history yet — submit reports to build history') + '</div>';
+    return;
+  }
+  el.innerHTML = withHistory.map(a => {
+    const count = (history[a.id]||[]).length + (logs[a.id] ? 1 : 0);
+    return '<div class="history-acct-item' + (historySelectedId===a.id?' selected':'') + '" onclick="selectHistoryAccount(\'' + a.id + '\')">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<div><strong>' + esc(a.name) + '</strong><div class="history-acct-city">' + esc(a.city) + ' · ' + esc(a.region) + '</div></div>' +
+        '<div style="font-size:0.68rem;color:var(--muted)">' + count + ' report' + (count!==1?'s':'') + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function selectHistoryAccount(id) {
+  historySelectedId = id;
+  renderHistoryAccountList(); // re-render to update selected state
+  renderHistoryTimeline(id);
+}
+
+function renderHistoryTimeline(id) {
+  const acct = ACCOUNTS[id] || { name: id, region:'—', city:'—' };
+  const entries = [...(history[id]||[])].reverse(); // newest first
+  const el = document.getElementById('historyTimeline');
+
+  if (!entries.length && !logs[id]) {
+    el.innerHTML = '<div class="history-empty">No history for this account yet</div>';
+    return;
+  }
+
+  let html = '<div style="font-family:var(--display);font-size:1.1rem;font-weight:700;margin-bottom:0.75rem">' + esc(acct.name) + '</div>';
+
+  // Show today's in-progress entry if it exists and isn't committed yet
+  if (logs[id]) {
+    html += historyEntryHtml(logs[id], '⚡ Today (in progress)', true);
+  }
+
+  entries.forEach((entry, i) => {
+    html += historyEntryHtml(entry, entry.date, false, 'hist_' + id + '_' + i);
+  });
+
+  el.innerHTML = html;
+}
+
+function historyEntryHtml(entry, dateLabel, autoOpen, key) {
+  const bodyId = key || ('hb_' + Math.random().toString(36).slice(2));
+  const metaParts = [];
+  if (entry.arrivalTime) {
+    const t = entry.arrivalTime.length<=5 ? formatTimeDisplay(entry.arrivalTime) : entry.arrivalTime;
+    metaParts.push(entry.visitType==='R' ? 'Called @ '+t : 'Arrived @ '+t);
+  }
+  if (entry.contact) metaParts.push('Met with ' + entry.contact);
+
+  const notes = entry.notes||[];
+
+  const notesHtml = entry.noIssues
+    ? '<div class="history-no-entries">No issues to report</div>'
+    : notes.length
+      ? notes.map(n => {
+          const tagClass = n.type==='CRITICAL'?'critical':n.type==='URGENT'?'urgent':n.type==='CONCERN'?'concern':n.type==='REMINDER'?'reminder':n.type==='ACTION'?'action':'note';
+          return '<div class="history-note">' +
+            '<span class="note-tag ' + n.type + '">' + n.type + '</span>' +
+            '<span>' + esc(n.text) + '</span></div>';
+        }).join('')
+      : '<div class="history-no-entries">No notes entered</div>';
+
+
+
+  const hasCritical = notes.some(n=>n.type==='CRITICAL');
+
+  return '<div class="history-entry" style="' + (hasCritical?'border-left:3px solid var(--red)':'') + '">' +
+    '<div class="history-entry-hdr" onclick="toggleHistEntry(\'' + bodyId + '\')">' +
+      '<div><div class="history-entry-date">' + esc(dateLabel) + '</div>' +
+        '<div class="history-entry-by">' + esc(entry.savedBy||'—') + (entry.visitType?' · '+entry.visitType:'') + (hasCritical?' · <span style="color:var(--red);font-weight:700">CRITICAL</span>':'') + '</div>' +
+      '</div>' +
+      '<span style="color:var(--muted);font-size:0.7rem;transition:transform 0.2s" id="hchev_' + bodyId + '">' + (autoOpen?'▲':'▼') + '</span>' +
+    '</div>' +
+    '<div class="history-entry-body' + (autoOpen?' open':'') + '" id="' + bodyId + '">' +
+      (metaParts.length ? '<div class="history-meta">' + metaParts.join(' · ') + '</div>' : '') +
+      notesHtml +
+    '</div>' +
+  '</div>';
+}
+
+function viewAccountHistory(id) {
+  const acct = ACCOUNTS[id] || { name: id };
+  const el = document.getElementById('historyModalBody');
+  el.innerHTML = renderHistoryTimelineHtml(id);
+  document.getElementById('historyModal').classList.add('open');
+}
+
+function renderHistoryTimelineHtml(id) {
+  const acct = ACCOUNTS[id] || { name: id, region:'—', city:'—' };
+  const entries = [...(history[id]||[])].reverse();
+
+  let html = '<div style="font-family:var(--display);font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:0.75rem">' + esc(acct.name) + ' · ' + esc(acct.city) + '</div>';
+
+  if (logs[id]) html += historyEntryHtml(logs[id], '⚡ Today (in progress)', true);
+  if (entries.length) {
+    entries.forEach((entry, i) => { html += historyEntryHtml(entry, entry.date, false, 'hm_'+id+'_'+i); });
+  } else if (!logs[id]) {
+    html += '<div class="history-empty">No historical entries for this account yet</div>';
+  }
+  return html;
+}
+
+function toggleHistEntry(id) {
+  const chev = document.getElementById('hchev_' + id);
+  const open = body.classList.toggle('open');
+  if (chev) chev.textContent = open ? '▲' : '▼';
+}
+
+// ─── EMAIL ───────────────────────────────────────────────────────────────────
+function openEmailPreview() {
+  const region = session.opsRegion === 'All' ? 'All Regions' : session.opsRegion;
+  const today = fmt(new Date());
+  const subj = 'CJS Global — Nightly Field Report | ' + region + ' | ' + today;
+  document.getElementById('emailSubject').textContent = subj;
+
+  let body = 'CJS GLOBAL — NIGHTLY FIELD REPORT\n' + region.toUpperCase() + ' | ' + today + '\n' + '─'.repeat(55) + '\n\n';
+
+  const logged = opsAccounts().filter(a => logs[a.id]);
+  if (!logged.length) {
+    body += 'No entries submitted yet.\n';
+  } else {
+    if (session.opsRegion === 'All') {
+      const byRegion = {};
+      logged.forEach(a => { if(!byRegion[a.region]) byRegion[a.region]=[]; byRegion[a.region].push(a); });
+      REGIONS.forEach(r => {
+        if (!byRegion[r]) return;
+        body += '\n══ ' + r.toUpperCase() + ' ══\n\n';
+        byRegion[r].forEach(a => { body += emailEntry(a); });
+      });
+    } else {
+      logged.forEach(a => { body += emailEntry(a); });
+    }
+  }
+
+  body += '─'.repeat(55) + '\n';
+  body += 'Report generated: ' + new Date().toLocaleString() + '\n';
+  body += 'CJS Global Operations | O: 800.470.0589 | cjsglobal.com';
+
+  document.getElementById('emailBody').textContent = body;
+  document.getElementById('emailModal').classList.add('open');
+}
+
+function emailEntry(a) {
+  const log = logs[a.id];
+  let hdr = a.name;
+  if (log.arrivalTime) {
+    const t = formatTimeDisplay(log.arrivalTime) || log.arrivalTime;
+    const by = log.savedBy ? log.savedBy.split(' ')[0] + ' ' : '';
+    hdr += log.visitType === 'R'
+      ? ' — ' + by + 'called @ ' + t
+      : ' — ' + by + 'arrived @ ' + t + (log.contact ? ' / met with ' + log.contact : '');
+    hdr += ' — ' + (log.visitType||'');
+  }
+  let out = hdr + '\n';
+  if (log.noIssues || !(log.notes||[]).length) {
+    out += '• NO ISSUES TO REPORT\n';
+  } else {
+    (log.notes||[]).forEach(n => {
+      const prefix = n.type==='CRITICAL' ? '🔴 CRITICAL' : n.type==='URGENT' ? '⚠️ URGENT' : n.type==='CONCERN' ? '⚡ CONCERN' : n.type;
+      out += '• ' + prefix + ': ' + n.text + '\n';
+    });
+  }
+  return out + '\n';
+}
+
+function copyEmail() {
+  const text = document.getElementById('emailBody').textContent;
+  navigator.clipboard.writeText(text)
+    .then(() => toast('✓ Copied to clipboard'))
+    .catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      toast('✓ Copied');
+    });
+}
+
+
+
+
+
+
+
+
+
+
+function sendViaMailto() {
+  const subj = encodeURIComponent(document.getElementById('emailSubject').textContent);
+  const body = encodeURIComponent(document.getElementById('emailBody').textContent);
+  const mailto = 'mailto:Rob@cjsglobal.com,gabriella@cjsglobal.com?subject=' + subj + '&body=' + body;
+  window.location.href = mailto;
+}
+
+// ─── MODAL CLOSE ON BACKDROP ─────────────────────────────────────────────────
+document.getElementById('emailModal').addEventListener('click', function(e) { if(e.target===this) closeModal('emailModal'); });
+document.getElementById('confirmModal').addEventListener('click', function(e) { if(e.target===this) closeModal('confirmModal'); });
+document.getElementById('historyModal').addEventListener('click', function(e) { if(e.target===this) closeModal('historyModal'); });
+
+// Init
+session.opsNav = 'today';
+updateCriticalBadge();
+
+// Wire up buttons via event listeners
+window.addEventListener('load', function() {
+  var startBtn = document.getElementById('startBtn');
+  if (startBtn) startBtn.addEventListener('click', loginMM);
+  var opsBtn = document.getElementById('enterOpsBtn');
+  if (opsBtn) opsBtn.addEventListener('click', enterOps);
+  var mmSelect = document.getElementById('mmSelect');
+  if (mmSelect) mmSelect.addEventListener('keydown', function(e) { if (e.key === 'Enter') loginMM(); });
+});
